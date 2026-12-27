@@ -1,0 +1,17 @@
+AlphaBot Chat Transcript
+Saved: 2026-12-28 00:20:00
+========================================
+You: Hello
+AlphaBot: Hello! How can I help you today?
+You: My name is Rohit
+AlphaBot: Nice to meet you, Rohit! How can I help you today?
+You: 25 * 4
+AlphaBot: 25 * 4 = 100
+You: What is my name?
+AlphaBot: You told me your name is Rohit.
+You: What is data science?
+AlphaBot: Rule-based chatbots match fixed patterns, while modern NLP uses ML classifiers and transformers to handle ambiguity and open-ended text.
+You: Tell me a joke
+AlphaBot: Why do programmers prefer dark mode? Because light attracts bugs.
+You: Bye
+AlphaBot: Goodbye, Rohit! Have a great day.
