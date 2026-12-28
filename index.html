@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeAlpha Basic Chatbot — AlphaBot</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #121826;
+      --surface-2: #1a2234;
+      --border: #253047;
+      --text: #e6edf7;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #132038 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 24px 16px 40px;
+      display: flex;
+      justify-content: center;
+    }
+    .container { width: 100%; max-width: 920px; display: flex; flex-direction: column; gap: 18px; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .title-wrap h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #f8fafc, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .gh-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .gh-link:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .chat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .bot-status { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.95rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2); }
+    .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-export { background: rgba(34, 197, 94, 0.15); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-primary { background: var(--accent); color: #06121e; padding: 11px 20px; font-size: 0.92rem; }
+    .messages {
+      height: 430px;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .msg { display: flex; flex-direction: column; max-width: 80%; }
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .msg.bot { align-self: flex-start; align-items: flex-start; }
+    .bubble {
+      padding: 11px 15px;
+      border-radius: 14px;
+      font-size: 0.93rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.user .bubble {
+      background: var(--accent);
+      color: #06121e;
+      font-weight: 500;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.bot .bubble {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .meta { font-size: 0.74rem; color: var(--muted); margin-top: 4px; padding: 0 4px; }
+    .chips-bar {
+      padding: 10px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: rgba(18, 24, 38, 0.65);
+    }
+    .chip {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .input-bar {
+      display: flex;
+      gap: 10px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    @media (max-width: 600px) {
+      .msg { max-width: 92%; }
+      .messages { height: 370px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-wrap">
+        <h1>CodeAlpha Basic Chatbot</h1>
+        <p class="subtitle">CodeAlpha Python Programming Internship (M1) · Task 4</p>
+      </div>
+      <a class="gh-link" href="https://github.com/RohitxPrajapati/CodeAlpha_BasicChatbot" target="_blank" rel="noopener noreferrer">
+        View Source on GitHub ↗
+      </a>
+    </header>
+
+    <div class="chat-card">
+      <div class="chat-toolbar">
+        <div class="bot-status">
+          <span class="dot"></span>
+          <span>AlphaBot · Rule-Based Assistant</span>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" id="downloadBtn" class="btn-export">Download Transcript (.txt)</button>
+          <button type="button" id="clearBtn" class="btn-danger">Clear Chat</button>
+        </div>
+      </div>
+
+      <div class="messages" id="messages"></div>
+
+      <div class="chips-bar" id="chipsBar"></div>
+
+      <form class="input-bar" id="chatForm">
+        <input type="text" id="userInput" placeholder="Type a message (e.g. 'hello', '25 * 4', 'help', 'bye')..." autocomplete="off" />
+        <button type="submit" class="btn-primary">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const MATH_PATTERN = /^\s*(?:calc(?:ulate)?\s+)?(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)\s*\??\s*$/i;
+    const NAME_PATTERN = /\b(?:my name is|call me)\s+([a-zA-Z]+(?:\s+(?!and\b|i\b|from\b|a\b|the\b|in\b)[a-zA-Z]+)?)/i;
+    const EXIT_PATTERN = /\b(?:bye|goodbye|exit|quit|see you|farewell)\b/i;
+
+    const FALLBACK_RESPONSES = [
+      "I'm not sure how to respond to that yet. Type 'help' to see what I can do.",
+      "Interesting! I'm a rule-based bot—try asking for the time, a joke, math, or 'help'.",
+      "I didn't catch that. Try '25 * 4', 'tell me a joke', or 'what is Python'."
+    ];
+
+    const QUICK_REPLIES = [
+      "Hello!",
+      "Help",
+      "What time is it?",
+      "25 * 4",
+      "Tell me a joke",
+      "What is Python?",
+      "My name is Alex",
+      "Save",
+      "Bye"
+    ];
+
+    let state = { userName: null, history: [] };
+
+    const messagesEl = document.getElementById("messages");
+    const chipsBar = document.getElementById("chipsBar");
+    const userInput = document.getElementById("userInput");
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+
+    function formatDateTime(d = new Date()) {
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function formatTimeShort(d = new Date()) {
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function normalizeText(text) {
+      return text.toLowerCase().replace(/[^\w\s']/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function formatNumber(value) {
+      if (Number.isInteger(value)) return String(value);
+      return Number(value.toFixed(6)).toString();
+    }
+
+    function handleMath(text) {
+      const m = text.match(MATH_PATTERN);
+      if (!m) return null;
+      const a = parseFloat(m[1]);
+      const op = m[2];
+      const b = parseFloat(m[3]);
+      if (op === "/" && b === 0) return "Division by zero isn't allowed! Try a non-zero divisor.";
+      let res;
+      if (op === "+") res = a + b;
+      else if (op === "-") res = a - b;
+      else if (op === "*") res = a * b;
+      else if (op === "/") res = a / b;
+      return `${formatNumber(a)} ${op} ${formatNumber(b)} = ${formatNumber(res)}`;
+    }
+
+    function getIntentRules(userName) {
+      const greeting = userName ? `Hi ${userName}! How can I help you today?` : "Hi there! How can I help you today?";
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const dateStr = now.toLocaleDateString([], { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+
+      return [
+        [/\b(hello|hi|hey|hola|good morning|good afternoon|good evening)\b/, [greeting, "Hello! Great to chat with you. Type 'help' to see what I can do."]],
+        [/\b(how are you|how's it going|how are u|what's up|sup)\b/, ["I'm doing great, thanks for asking! How are you?", "Running smoothly and ready to chat! How's your day going?"]],
+        [/\b(i am fine|i'm fine|doing good|i'm good|great|awesome)\b/, ["Glad to hear that! What would you like to talk about?"]],
+        [/\b(your name|who are you|what are you)\b/, ["I'm AlphaBot, a rule-based Python chatbot built for CodeAlpha!"]],
+        [/\b(help|commands|what can you do|menu)\b/, ["I can chat with you! Try:\n• Greetings ('hello', 'how are you')\n• Remember your name ('my name is Alex')\n• Basic math ('25 * 4', '10 + 15')\n• Date & time ('what time is it', 'today's date')\n• Jokes, Python info, 'save' to export transcript, or 'bye' to exit."]],
+        [/\b(time|current time)\b/, [`The current time is ${timeStr}.`]],
+        [/\b(date|today|day is it)\b/, [`Today is ${dateStr}.`]],
+        [/\b(joke|funny|make me laugh)\b/, [
+          "Why do Python programmers prefer dark mode? Because light attracts bugs!",
+          "Why did the programmer quit their job? Because they didn't get arrays!",
+          "There are 10 types of people in the world: those who understand binary, and those who don't."
+        ]],
+        [/\b(python|coding|programming)\b/, ["Python is awesome—clean syntax, huge ecosystem, and great for AI, web, and automation!"]],
+        [/\b(codealpha|internship)\b/, ["CodeAlpha offers hands-on programming internships to build real-world projects like this chatbot!"]],
+        [/\b(thank you|thanks|thx)\b/, ["You're welcome! Let me know if you need anything else.", "Anytime! Happy to help."]],
+        [/\b(weather|temperature)\b/, ["I'm a local rule-based bot without live weather APIs, but I hope it's pleasant where you are!"]]
+      ];
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function generateResponse(rawInput) {
+      const cleaned = rawInput.trim();
+      if (!cleaned) return { reply: "Please type a message so I can respond!", isExit: false, triggerSave: false };
+
+      if (EXIT_PATTERN.test(cleaned)) {
+        const byeName = state.userName ? `, ${state.userName}` : "";
+        return { reply: `Goodbye${byeName}! Thanks for chatting. Feel free to download your transcript anytime.`, isExit: true, triggerSave: false };
+      }
+
+      if (normalizeText(cleaned) === "save") {
+        return { reply: "Downloading your chat transcript (.txt) now!", isExit: false, triggerSave: true };
+      }
+
+      const nameMatch = cleaned.match(NAME_PATTERN);
+      if (nameMatch) {
+        const captured = nameMatch[1].trim();
+        state.userName = captured.charAt(0).toUpperCase() + captured.slice(1);
+        return { reply: `Nice to meet you, ${state.userName}! I'll remember your name during this session.`, isExit: false, triggerSave: false };
+      }
+
+      const mathReply = handleMath(cleaned);
+      if (mathReply) return { reply: mathReply, isExit: false, triggerSave: false };
+
+      const normalized = normalizeText(cleaned);
+      const rules = getIntentRules(state.userName);
+      for (const [pattern, responses] of rules) {
+        if (pattern.test(normalized)) {
+          return { reply: pick(responses), isExit: false, triggerSave: false };
+        }
+      }
+
+      return { reply: pick(FALLBACK_RESPONSES), isExit: false, triggerSave: false };
+    }
+
+    function addMessage(sender, text) {
+      const now = new Date();
+      state.history.push({ sender, text, time: formatTimeShort(now) });
+      const msgDiv = document.createElement("div");
+      msgDiv.className = `msg ${sender === "You" ? "user" : "bot"}`;
+      msgDiv.innerHTML = `<div class="bubble"></div><div class="meta">${sender} · ${formatTimeShort(now)}</div>`;
+      msgDiv.querySelector(".bubble").textContent = text;
+      messagesEl.appendChild(msgDiv);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function downloadTranscript() {
+      const lines = [
+        "AlphaBot Chat Transcript",
+        `Saved: ${formatDateTime()}`,
+        "========================================"
+      ];
+      state.history.forEach((item) => {
+        lines.push(`${item.sender}: ${item.text}`);
+      });
+      const blob = new Blob([lines.join("\n") + "\n"], { type: "text/plain;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "chat_transcript.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function sendMessage(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      addMessage("You", trimmed);
+      const { reply, triggerSave } = generateResponse(trimmed);
+      addMessage("AlphaBot", reply);
+      if (triggerSave) downloadTranscript();
+      userInput.value = "";
+      userInput.focus();
+    }
+
+    function init() {
+      chipsBar.innerHTML = "";
+      QUICK_REPLIES.forEach((q) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = q;
+        btn.addEventListener("click", () => sendMessage(q));
+        chipsBar.appendChild(btn);
+      });
+      addMessage("AlphaBot", "Hello! I'm AlphaBot, your rule-based assistant. Type 'help' to see what I can do or click a quick reply below.");
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendMessage(userInput.value);
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", downloadTranscript);
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      state = { userName: null, history: [] };
+      messagesEl.innerHTML = "";
+      addMessage("AlphaBot", "Chat cleared! How can I help you?");
+      userInput.focus();
+    });
+
+    init();
+  </script>
+</body>
+</html>
